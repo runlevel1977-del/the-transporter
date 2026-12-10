@@ -38,11 +38,11 @@ Image (eine Zeile, passend zur CPU):
 ```bash
 # AMD64
 sudo curl -fL -o /tmp/the-transporter.tar \
-  https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.4/the-transporter-0.2.4-amd64.tar
+  https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.5/the-transporter-0.2.5-amd64.tar
 
 # ARM64
 sudo curl -fL -o /tmp/the-transporter.tar \
-  https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.4/the-transporter-0.2.4-arm64.tar
+  https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.5/the-transporter-0.2.5-arm64.tar
 ```
 
 ```bash
@@ -51,6 +51,8 @@ sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml up -d
 ```
 
 Browser: `http://NAS-IP:21011`
+
+Beim ersten Öffnen ein Passwort mit mindestens 10 Zeichen und den Einmal-Code aus `sudo docker logs the-transporter` (Zeile `setup token`) oder aus `/volume1/docker/the-transporter/setup.token`. Ein schon gesetztes Passwort bleibt gültig. Ausführlich in [INSTALL.txt](INSTALL.txt).
 
 Volumes: `install.sh` hängt alle gemounteten `/volume1` … `/volume8` ein. Wer die YAML nur per curl lädt: danach `patch-volumes.sh` ausführen.
 

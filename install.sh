@@ -2,7 +2,7 @@
 # The Transporter — Image + Compose von GitHub, dann starten.
 set -e
 DIR=/volume1/docker/the-transporter
-VER=0.2.4
+VER=0.2.5
 BASE=https://github.com/runlevel1977-del/the-transporter
 RAW=https://raw.githubusercontent.com/runlevel1977-del/the-transporter/main
 

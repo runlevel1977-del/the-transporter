@@ -2,15 +2,16 @@
 ==============================
 
 Docker-App für UGREEN-NAS. Kein UGREEN-Entwicklerkonto, keine .upk.
+Nicht verwechseln mit der UPK-App „Transporter“ (com.runlevel.transporter).
 
 Downloads:
   https://github.com/runlevel1977-del/the-transporter
-  Release v0.2.4:
-    AMD64  the-transporter-0.2.4-amd64.tar
-    ARM64  the-transporter-0.2.4-arm64.tar
+  Release v0.2.5:
+    AMD64  the-transporter-0.2.5-amd64.tar
+    ARM64  the-transporter-0.2.5-arm64.tar
 
-NICHT über die UGOS-Docker-Oberfläche "Projekt anlegen".
-Host-Netz + privileged werden dort abgelehnt. Start nur per SSH + docker compose.
+NICHT über die UGOS-Docker-Oberfläche „Projekt anlegen“.
+Host-Netz und privileged werden dort abgelehnt. Start nur per SSH und docker compose.
 
 
 1) PowerShell auf dem PC — SSH öffnen
@@ -44,11 +45,15 @@ Muss stehen: /volume1/docker/the-transporter
 -------------
     sudo curl -fL -o docker-compose.yml https://raw.githubusercontent.com/runlevel1977-del/the-transporter/main/docker-compose.yml
 
+Die Datei bindet /volume1, /volume2, /home, USB und den Datenordner.
+Zusätzlich /etc/localtime, damit Zeitpläne die Uhr des NAS verwenden.
+Image-Zeile: the-transporter:0.2.5
 
-5) Volumes einbinden (automatisch)
-----------------------------------
+
+5) Volumes einbinden
+--------------------
 Prüft, welche /volume1 … /volume8 auf dem NAS wirklich gemountet sind,
-und trägt nur die in die YAML ein. Keine leeren Ordner, kein Handarbeit.
+und trägt nur die in die YAML ein. Fehlende Volumes werden nicht angelegt.
 
     sudo curl -fsSL -o patch-volumes.sh https://raw.githubusercontent.com/runlevel1977-del/the-transporter/main/patch-volumes.sh
     sudo sh patch-volumes.sh docker-compose.yml
@@ -60,7 +65,7 @@ Ausgabe z.B. „Volumes eingebunden: /volume1 /volume2 /volume3“.
 -------
 Standard ist 21011.
 
-Läuft dort schon die Transporter-App (UPK), Port ändern:
+Läuft dort schon die Transporter-UPK, Port ändern:
 
     sudo sed -i 's/21011/21012/g' docker-compose.yml
 
@@ -68,25 +73,28 @@ Prüfen:
 
     grep port docker-compose.yml
 
+Im Browser dann dieselbe Nummer verwenden.
+
 
 7) Image laden (eine der beiden Zeilen, passend zu Schritt 2)
 -------------------------------------------------------------
 AMD64:
 
-    sudo curl -fL -o /tmp/the-transporter.tar https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.4/the-transporter-0.2.4-amd64.tar
+    sudo curl -fL -o /tmp/the-transporter.tar https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.5/the-transporter-0.2.5-amd64.tar
 
 ARM64:
 
-    sudo curl -fL -o /tmp/the-transporter.tar https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.4/the-transporter-0.2.4-arm64.tar
+    sudo curl -fL -o /tmp/the-transporter.tar https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.5/the-transporter-0.2.5-arm64.tar
 
 Dann:
 
     ls -lh /tmp/the-transporter.tar
     sudo docker load -i /tmp/the-transporter.tar
     sudo rm -f /tmp/the-transporter.tar
-    sudo docker image inspect the-transporter:0.2.4 --format '{{.Architecture}}'
+    sudo docker image inspect the-transporter:0.2.5 --format '{{.Architecture}}'
 
 inspect muss zu Schritt 2 passen: amd64 oder arm64.
+Die Datei ist etwa 56–58 MB. Deutlich kleiner heisst: Download abgebrochen.
 
 
 8) Starten
@@ -95,6 +103,10 @@ inspect muss zu Schritt 2 passen: amd64 oder arm64.
     sudo docker ps --filter name=the-transporter
 
 Status muss Up sein, nicht Restarting.
+
+Einmal-Code nur beim allerersten Passwort (Schritt 10). Liegt schon
+eine ui_auth.json im Datenordner, gilt das bisherige Passwort weiter
+und es gibt keinen neuen Code.
 
 
 9) Browser
@@ -107,7 +119,25 @@ Beispiel:
 
     http://192.168.2.168:21011
 
-Beim ersten Öffnen ein Passwort setzen.
+
+10) Erstes Passwort
+-------------------
+Nur wenn die App noch kein eigenes Passwort hat.
+
+Passwort mindestens 10 Zeichen. Die Seite fragt zusätzlich nach einem
+Einmal-Code. Den aus dem Container-Log holen:
+
+    sudo docker logs the-transporter 2>&1 | grep "setup token"
+
+oder aus der Datei (derselbe Ordner wie state.json):
+
+    sudo cat /volume1/docker/the-transporter/setup.token
+
+Den Code einmal eingeben. Danach löscht die App die Datei.
+Fünf falsche Versuche sperren die Anmeldung zeitweise.
+
+Ein schon gesetztes Passwort aus 0.2.4 bleibt gültig. Dafür keinen
+Code eingeben und die bestehende Anmeldung benutzen.
 
 
 Kurzform (alles nach dem SSH-Login, AMD64, Port 21011)
@@ -117,49 +147,66 @@ Kurzform (alles nach dem SSH-Login, AMD64, Port 21011)
     sudo curl -fL -o docker-compose.yml https://raw.githubusercontent.com/runlevel1977-del/the-transporter/main/docker-compose.yml
     sudo curl -fsSL -o patch-volumes.sh https://raw.githubusercontent.com/runlevel1977-del/the-transporter/main/patch-volumes.sh
     sudo sh patch-volumes.sh docker-compose.yml
-    sudo curl -fL -o /tmp/the-transporter.tar https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.4/the-transporter-0.2.4-amd64.tar
+    sudo curl -fL -o /tmp/the-transporter.tar https://github.com/runlevel1977-del/the-transporter/releases/download/v0.2.5/the-transporter-0.2.5-amd64.tar
     sudo docker load -i /tmp/the-transporter.tar
     sudo rm -f /tmp/the-transporter.tar
     sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml up -d
+    sudo docker logs the-transporter 2>&1 | grep "setup token"
 
 
 Kurzform ARM64
 --------------
-Wie oben, nur die curl-URL auf the-transporter-0.2.4-arm64.tar ändern.
+Wie oben, nur die curl-URL auf the-transporter-0.2.5-arm64.tar ändern.
+
+
+Automatisch (CPU und Volumes selbst)
+------------------------------------
+    curl -fsSL https://raw.githubusercontent.com/runlevel1977-del/the-transporter/main/install.sh | sh
+
+Liegt die YAML schon da, bleiben Port und übrige Zeilen. Das Skript
+setzt nur die Volume-Zeilen neu und das Image auf the-transporter:0.2.5.
+
+
+Von 0.2.4 (oder älter) auf 0.2.5
+--------------------------------
+YAML nicht neu herunterladen, sonst geht ein geänderter Port verloren.
+Image wie in Schritt 7 laden, dann im bestehenden Ordner:
+
+    cd /volume1/docker/the-transporter
+    sudo sed -i 's|image: the-transporter:.*|image: the-transporter:0.2.5|' docker-compose.yml
+    sudo sed -i '/TZ=Europe\/Berlin/d' docker-compose.yml
+    grep -q /etc/localtime docker-compose.yml || sudo sed -i '/the-transporter:\/data/a\      - /etc/localtime:/etc/localtime:ro' docker-compose.yml
+    sudo sed -i '/docker.sock/d' docker-compose.yml
+    sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml up -d --force-recreate
+
+Bestehendes Passwort bleibt. Den Einmal-Code nur verwenden, wenn noch
+keins gesetzt war. Danach unten links „Update“: die App muss 0.2.5
+als aktuell melden.
 
 
 Jobs von der Transporter-UPK übernehmen (optional)
 --------------------------------------------------
-Nur wenn die UPK-App schon Geräte/Jobs hat. The Transporter kurz stoppen,
-Datei kopieren, wieder starten. UPK dabei nicht anhalten.
+Nur wenn die UPK-App schon Geräte und Jobs hat. The Transporter kurz
+stoppen, Dateien kopieren, wieder starten. Die UPK dabei nicht anhalten.
 
     sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml stop
     sudo cp -a /var/packages/com.runlevel.transporter/data/state.json /volume1/docker/the-transporter/state.json
     sudo cp -a /var/packages/com.runlevel.transporter/data/privacy_consent.json /volume1/docker/the-transporter/privacy_consent.json
     sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml start
 
-Danach Seite neu laden. Laufen UPK und The Transporter parallel mit denselben
-Zeitplänen, starten Jobs doppelt — dann in einer der beiden die Jobs aus.
+Das Passwort der UPK wird nicht mitkopiert. The Transporter hat ein
+eigenes Passwort (Schritt 10). Danach die Seite neu laden.
 
-
-Von 0.2.0 auf 0.2.4 (YAML existiert schon)
------------------------------------------
-Image laden wie in Schritt 7, dann:
-
-    cd /volume1/docker/the-transporter
-    sudo sed -i 's/the-transporter:0.2.[0-9][0-9]*/the-transporter:0.2.4/' docker-compose.yml
-    sudo sed -i '/docker.sock/d' docker-compose.yml
-    sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml up -d --force-recreate
-
-Beim ersten Öffnen ein Passwort setzen.
+Laufen UPK und The Transporter parallel mit denselben Zeitplänen,
+starten Jobs doppelt. In einer der beiden die Jobs ausschalten.
 
 
 Stoppen / deinstallieren
 ------------------------
     sudo docker compose -f /volume1/docker/the-transporter/docker-compose.yml down
-    sudo docker rmi the-transporter:0.2.4
+    sudo docker rmi the-transporter:0.2.5
 
-Ordner optional:
+Ordner optional (löscht Jobs, Passwort und Einmal-Code):
 
     sudo rm -rf /volume1/docker/the-transporter
 
@@ -167,7 +214,7 @@ Ordner optional:
 Update in der App
 -----------------
 Unten links „Update“: prüft GitHub und sagt, ob eine neuere Version da ist.
-Installieren bleibt per SSH (docker load), kein Docker-Socket, kein Selbst-Update.
+Installieren bleibt per SSH (docker load). Kein Docker-Socket, kein Selbst-Update.
 
 
 Volumes nachträglich (YAML existiert schon)
@@ -191,3 +238,12 @@ Vorgang fehlgeschlagen in der Docker-GUI
 
 compose.yml: no such file
   Zuerst cd /volume1/docker/the-transporter — nicht im Home-Ordner bleiben.
+
+Seite verlangt einen Einmal-Code, die Datei fehlt
+  sudo docker logs the-transporter 2>&1 | grep "setup token"
+  Container muss Up sein. Nach einem erfolgreichen ersten Passwort ist
+  die Datei absichtlich weg.
+
+Anmeldung kurz gesperrt
+  Nach mehreren falschen Passwörtern warten und es erneut versuchen.
+  Das bisherige Passwort bleibt das richtige.

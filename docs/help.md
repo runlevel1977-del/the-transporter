@@ -27,6 +27,7 @@ Browser: `http://NAS-IP:21011` (oder `:21012`, wenn die Transporter-UPK den Port
 - Host-Netz und privileged sind nötig (Volumes, Wake-on-LAN).
 - Bei der Installation bindet `patch-volumes.sh` alle gemounteten NAS-Volumes (`/volume1` … `/volume8`) ein. Extra-Zeilen in der YAML sind nicht nötig.
 - Jobs und Passwörter liegen in `state.json` im Docker-Datenordner.
-- Beim ersten Öffnen ein Passwort setzen. Danach nur mit diesem Passwort.
+- Beim ersten Öffnen ein Passwort mit mindestens 10 Zeichen setzen. Dafür brauchst du den Einmal-Code aus dem Container-Log oder aus `/data/setup.token`. Danach nur mit diesem Passwort.
+- Verschieben geht nur zwischen Ordnern auf diesem NAS. Zeitpläne laufen in der Zeitzone des NAS.
 - Ordner mit `@` (z. B. `@docker`, `@eadir`) sind sichtbar, aber nur lesbar. Overlay/Proc in `@docker` wird nicht durchwandert.
 - Läuft die Transporter-UPK parallel mit denselben Zeitplänen, starten Jobs doppelt.
