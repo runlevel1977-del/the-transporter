@@ -16,9 +16,9 @@ Host-Netz und privileged werden dort abgelehnt. Start nur per SSH und docker com
 
 1) PowerShell auf dem PC — SSH öffnen
 --------------------------------------
-NAS-IP und Benutzer anpassen (Beispiel: papa und 192.168.2.168).
+NAS-IP und Benutzer anpassen.
 
-    ssh papa@192.168.2.168
+    ssh BENUTZER@NAS-IP
 
 Passwort eingeben. Ab hier bist du auf dem NAS (Linux).
 Die nächsten Befehle in DASSELBE Fenster kleben.
@@ -28,7 +28,7 @@ Die nächsten Befehle in DASSELBE Fenster kleben.
 -------------
     uname -m
 
-  x86_64           = AMD64  (z.B. DXP4800)  -> amd64-Datei
+  x86_64           = AMD64                  -> amd64-Datei
   aarch64 / arm64  = ARM64                  -> arm64-Datei
 
 
@@ -114,11 +114,6 @@ und es gibt keinen neuen Code.
 Port 21011 (oder 21012, falls geändert):
 
     http://NAS-IP:21011
-
-Beispiel:
-
-    http://192.168.2.168:21011
-
 
 10) Erstes Passwort
 -------------------
